@@ -29,7 +29,7 @@ import java.io.IOException
 
 class ConsultChatActivity : AppCompatActivity() {
     private lateinit var binding: ActivityConsultChatBinding
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     private var customerName = ""
     private var myName = ""

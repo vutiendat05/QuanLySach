@@ -96,7 +96,7 @@ class UserAdapter(
             .setTitle(title)
             .setMessage("Bạn có chắc chắn muốn thực hiện thao tác này với ${user.ten_user}?")
             .setPositiveButton("Xác nhận") { _, _ ->
-                val dbRef = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+                val dbRef = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                     .getReference("Users").child(user.username)
 
                 val updates = mapOf<String, Any>("trang_thai" to nextStatus)

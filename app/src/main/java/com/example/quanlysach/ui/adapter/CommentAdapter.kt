@@ -84,7 +84,7 @@ class CommentAdapter : RecyclerView.Adapter<CommentAdapter.VH>() {
 
         holder.btnLike.setOnClickListener {
             val db = FirebaseDatabase.getInstance(
-                "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+                "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
             )
             val likeRef = db.getReference(
                 "video_comments/${item.streamId}/${item.commentId}/likeCount"

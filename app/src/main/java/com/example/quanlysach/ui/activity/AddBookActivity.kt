@@ -184,7 +184,7 @@ class AddBookActivity : AppCompatActivity() {
         id: String, ten: String, tacGia: String, gia: Int, soLuong: Int,
         moTa: String, theLoai: String, tags: List<String>, videoUrl: String
     ) {
-        val db = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Books")
+        val db = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Books")
 
         val book = Book(
             id = id,

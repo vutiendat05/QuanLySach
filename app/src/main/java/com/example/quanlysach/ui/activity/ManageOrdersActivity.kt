@@ -15,7 +15,7 @@ import com.google.firebase.database.*
 
 class ManageOrdersActivity : AppCompatActivity() {
     private lateinit var binding: ActivityManageOrdersBinding
-    private val database = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Orders")
+    private val database = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Orders")
 
     private var allOrders = mutableListOf<Order>()
     private var filterStatus = "all"

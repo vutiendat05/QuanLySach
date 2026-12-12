@@ -20,7 +20,7 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var tvCartBadgeProfile: TextView
     private lateinit var bottomNav: BottomNavigationView
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private var username: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {

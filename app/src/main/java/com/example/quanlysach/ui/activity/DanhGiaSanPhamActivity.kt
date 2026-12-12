@@ -29,7 +29,7 @@ class DanhGiaSanPhamActivity : AppCompatActivity() {
     private val reviewedBooks = mutableSetOf<String>()
     private val uploadedImagesList = mutableListOf<String>()
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private val IMBB_API_KEY = "ed361b16e0c52c67d1122f4d031bbe85"
 
     private lateinit var progressDialog: ProgressDialog

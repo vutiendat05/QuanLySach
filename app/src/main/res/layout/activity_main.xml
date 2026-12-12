@@ -42,7 +42,7 @@
                 android:layout_marginStart="45dp"
                 android:layout_toEndOf="@id/imgLogo"
                 android:fontFamily="serif"
-                android:text="HEDUCI LIB"
+                android:text="BookNode"
                 android:textColor="#F6F3F4"
                 android:textSize="19sp"
                 android:textStyle="bold" />

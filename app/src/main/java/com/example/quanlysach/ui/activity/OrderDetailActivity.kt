@@ -30,7 +30,7 @@ import java.util.*
 
 class OrderDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOrderDetailBinding
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private val ADMIN_ID = "admin"
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -26,7 +26,7 @@ class NotificationsActivity : AppCompatActivity() {
     private lateinit var adapter: NotificationAdapter
     private val notiList = mutableListOf<NotificationModel>()
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private var username: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {

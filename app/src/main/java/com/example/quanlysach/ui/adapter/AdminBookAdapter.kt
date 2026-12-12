@@ -70,7 +70,7 @@ class AdminBookAdapter(
             .into(holder.img)
 
         // 🌟 LẮNG NGHE SỐ LƯỢNG ĐÁNH GIÁ MỚI TỪ FIREBASE
-        val dbRef = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        val dbRef = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
             .getReference("BookReviewsCount").child(book.id)
 
         dbRef.addValueEventListener(object : ValueEventListener {

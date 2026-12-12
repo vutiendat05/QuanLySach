@@ -87,6 +87,7 @@
         <activity
             android:name=".ui.activity.AddAddressActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" />
         <activity
             android:name=".ui.activity.AdminActivity"

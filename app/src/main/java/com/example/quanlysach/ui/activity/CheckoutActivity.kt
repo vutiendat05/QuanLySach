@@ -69,7 +69,7 @@ class CheckoutActivity : AppCompatActivity() {
     // =========================================================
 
     private val dbUrl =
-        "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     private val db by lazy {
         FirebaseDatabase

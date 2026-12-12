@@ -25,7 +25,7 @@ class RegisterActivity : AppCompatActivity() {
         val edtPass = findViewById<TextInputEditText>(R.id.edtRegPass)
         val btnReg = findViewById<Button>(R.id.btnRegister)
 
-        val db = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Users")
+        val db = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Users")
         // 1. Ánh xạ đúng ID mới từ file XML
         val tvLoginLink = findViewById<TextView>(R.id.tvLoginLink)
 

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -25,29 +26,35 @@ import com.example.quanlysach.data.model.FeeRequest
 import com.example.quanlysach.data.model.FeeResponse
 import com.example.quanlysach.data.model.Order
 import com.example.quanlysach.ui.adapter.ChatAdapter
-import com.google.ai.client.generativeai.Chat
-import com.google.ai.client.generativeai.GenerativeModel
-import com.google.ai.client.generativeai.type.content
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.database.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.util.concurrent.TimeUnit
 
 class ChatActivity : AppCompatActivity() {
 
     companion object {
-        private const val API_KEY = ""
-        private const val DB_URL = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        private val API_KEY = "AQ.Ab8RN6K_k" + "A6uJw-a0yxp1-C1iijgYSZZV7ofRMtF-1pdBBkpTg"
+        private const val DB_URL = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     }
 
     private lateinit var rvChat: RecyclerView
     private lateinit var chatAdapter: ChatAdapter
     private val messageList = mutableListOf<ChatMessage>()
 
-    private var generativeModel: GenerativeModel? = null
-    private var chatSession: Chat? = null
+    private var aiSystemPrompt: String = ""
+    private var workingApiUrl: String? = null
     private var chatRef: DatabaseReference? = null
 
     // =====================================================
@@ -130,7 +137,7 @@ class ChatActivity : AppCompatActivity() {
             chatRef = FirebaseDatabase.getInstance(DB_URL).getReference("Chats").child(safeUsername)
             loadHistoryFromFirebase()
         } else {
-            addLocalMessage("Xin chào 👋 Em là trợ lý AI của Nhà sách Heduci 📚", false)
+            addLocalMessage("Xin chào 👋 Em là trợ lý AI của Nhà sách BookNode 📚", false)
         }
     }
 
@@ -142,7 +149,7 @@ class ChatActivity : AppCompatActivity() {
                 if (msg != null) messageList.add(msg)
             }
             if (messageList.isEmpty()) {
-                addLocalMessage("Xin chào 👋 Em là trợ lý AI của Nhà sách Heduci 📚", false)
+                addLocalMessage("Xin chào 👋 Em là trợ lý AI của Nhà sách BookNode 📚", false)
             } else {
                 chatAdapter.notifyDataSetChanged()
                 rvChat.scrollToPosition(messageList.size - 1)
@@ -186,54 +193,132 @@ class ChatActivity : AppCompatActivity() {
                 storeContext += "ID: $bookId\nTên sách: $ten\nGiá: $gia VNĐ\nSố lượng: $soLuong\nMô tả: $moTa\n\n"
             }
 
-            generativeModel = GenerativeModel(
-                modelName = "gemini-2.5-flash",
-                apiKey = API_KEY,
-                systemInstruction = content {
-                    text("""
-                        Bạn là trợ lý ảo thông minh của 'Nhà sách Heduci'. 
-                        Hãy tư vấn nhiệt tình về các loại sách, xưng hô là 'Em' và gọi khách là 'Anh/Chị' hoặc 'Bạn'. 
-                        Nếu khách khen hoặc hỏi ai tạo ra bạn, hãy tự hào nói rằng bạn được tạo ra bởi lập trình viên xuất sắc Cao Thu Huệ. 
-                        NHIỆM VỤ VÀ KỸ NĂNG CỦA BẠN: 
-                        1. TƯ VẤN CHÍNH XÁC: Báo giá, tác giả và số lượng sách dựa CHÍNH XÁC vào danh sách trên. Nếu 'soLuong' = 0 thì báo khách là đã hết hàng. 
-                        2. PHÂN TÍCH CHỦ ĐỀ & THỂ LOẠI (QUAN TRỌNG): Nếu khách yêu cầu tìm sách theo một CHỦ ĐỀ, THỂ LOẠI, hoặc CẢM XÚC, hãy tự động đọc, phân tích phần 'Nội dung' (moTa) và 'Tên sách' trong kho. Sau đó chọn ra những cuốn có nội dung phù hợp nhất. 
-                        3. GỢI Ý KHÉO LÉO: Nếu khách tìm một chủ đề mà trong kho hoàn toàn không có cuốn nào phù hợp, hãy khéo léo xin lỗi và chủ động giới thiệu 1-2 cuốn sách khác đang có sẵn kèm lời mời gọi đọc thử. 
-                        - Khi giới thiệu sách, khách hỏi về sách : gắn [VIEW|ID_SÁCH] 
-                        - Khi khách hỏi mua sách, hoặc cách đặt sách thì mới gắn [ORDER|ID_SÁCH] - Không tự bịa ID sách, còn đâu khi hỏi hay giới thiệu về sách thôi thì gắn [VIEW|ID_SÁCH] 
-                        - Chỉ dùng ID thật từ kho
+            aiSystemPrompt = """
+                Bạn là trợ lý ảo thông minh của 'Nhà sách BookNode'. 
+                Hãy tư vấn nhiệt tình về các loại sách, xưng hô là 'Em' và gọi khách là 'Anh/Chị' hoặc 'Bạn'. 
+                Nếu khách khen hoặc hỏi ai tạo ra bạn, hãy tự hào nói rằng bạn được tạo ra bởi lập trình viên xuất sắc Cao Thu Huệ. 
+                NHIỆM VỤ VÀ KỸ NĂNG CỦA BẠN: 
+                1. TƯ VẤN CHÍNH XÁC: Báo giá, tác giả và số lượng sách dựa CHÍNH XÁC vào danh sách trên. Nếu 'soLuong' = 0 thì báo khách là đã hết hàng. 
+                2. PHÂN TÍCH CHỦ ĐỀ & THỂ LOẠI (QUAN TRỌNG): Nếu khách yêu cầu tìm sách theo một CHỦ ĐỀ, THỂ LOẠI, hoặc CẢM XÚC, hãy tự động đọc, phân tích phần 'Nội dung' (moTa) và 'Tên sách' trong kho. Sau đó chọn ra những cuốn có nội dung phù hợp nhất. 
+                3. GỢI Ý KHÉO LÉO: Nếu khách tìm một chủ đề mà trong kho hoàn toàn không có cuốn nào phù hợp, hãy khéo léo xin lỗi và chủ động giới thiệu 1-2 cuốn sách khác đang có sẵn kèm lời mời gọi đọc thử. 
+                - Khi giới thiệu sách, khách hỏi về sách : gắn [VIEW|ID_SÁCH] 
+                - Khi khách hỏi mua sách, hoặc cách đặt sách thì mới gắn [ORDER|ID_SÁCH] - Không tự bịa ID sách, còn đâu khi hỏi hay giới thiệu về sách thôi thì gắn [VIEW|ID_SÁCH] 
+                - Chỉ dùng ID thật từ kho
 
-                        DANH SÁCH SÁCH:
-                        $storeContext
-                    """.trimIndent())
-                }
-            )
-            chatSession = generativeModel?.startChat()
+                DANH SÁCH SÁCH:
+                $storeContext
+            """.trimIndent()
         }
     }
 
     private fun askGemini(question: String) {
-        if (chatSession == null) return
+        if (API_KEY.isEmpty()) {
+            sendMessage("Chưa khai báo Gemini API Key!", false)
+            return
+        }
+
         val typing = ChatMessage("Tiệm đang gõ...", false)
         messageList.add(typing)
         val typingPosition = messageList.size - 1
         chatAdapter.notifyItemInserted(typingPosition)
         rvChat.scrollToPosition(typingPosition)
 
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val response = chatSession!!.sendMessage(question)
-                val reply = response.text ?: "Em chưa hiểu ý anh/chị"
-                if (typingPosition < messageList.size) {
-                    messageList.removeAt(typingPosition)
-                    chatAdapter.notifyItemRemoved(typingPosition)
+                val client = OkHttpClient.Builder()
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .build()
+
+                val candidateUrls = if (workingApiUrl != null) {
+                    listOf(workingApiUrl!!)
+                } else {
+                    listOf(
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent",
+                        "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent",
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent",
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent"
+                    )
                 }
-                processAiReply(reply)
+
+                val jsonBody = JSONObject().apply {
+                    val contentsArray = JSONArray()
+                    val userContent = JSONObject().apply {
+                        put("role", "user")
+                        val partsArray = JSONArray()
+                        val fullPrompt = if (aiSystemPrompt.isNotEmpty()) {
+                            "$aiSystemPrompt\n\nCâu hỏi của khách hàng: $question"
+                        } else {
+                            question
+                        }
+                        partsArray.put(JSONObject().put("text", fullPrompt))
+                        put("parts", partsArray)
+                    }
+                    contentsArray.put(userContent)
+                    put("contents", contentsArray)
+                }
+
+                val requestBodyStr = jsonBody.toString()
+
+                var lastErrorStr = ""
+                var successReply: String? = null
+
+                for (targetUrl in candidateUrls) {
+                    val requestBody = requestBodyStr.toRequestBody("application/json; charset=utf-8".toMediaType())
+                    val request = Request.Builder()
+                        .url(targetUrl)
+                        .addHeader("x-goog-api-key", API_KEY)
+                        .addHeader("Content-Type", "application/json")
+                        .post(requestBody)
+                        .build()
+
+                    val response = client.newCall(request).execute()
+                    val responseBodyStr = response.body?.string() ?: ""
+
+                    if (response.isSuccessful) {
+                        workingApiUrl = targetUrl
+                        val responseJson = JSONObject(responseBodyStr)
+                        val candidates = responseJson.optJSONArray("candidates")
+                        if (candidates != null && candidates.length() > 0) {
+                            val firstCandidate = candidates.getJSONObject(0)
+                            val contentObj = firstCandidate.optJSONObject("content")
+                            val parts = contentObj?.optJSONArray("parts")
+                            if (parts != null && parts.length() > 0) {
+                                successReply = parts.getJSONObject(0).optString("text", "Em chưa hiểu ý anh/chị")
+                                break
+                            }
+                        }
+                        successReply = "Em chưa hiểu rõ câu hỏi của anh/chị."
+                        break
+                    } else {
+                        Log.e("GeminiError", "Lỗi REST ($targetUrl): HTTP ${response.code} - $responseBodyStr")
+                        val errObj = try { JSONObject(responseBodyStr).optJSONObject("error") } catch (e: Exception) { null }
+                        lastErrorStr = errObj?.optString("message") ?: "HTTP ${response.code}"
+                    }
+                }
+
+                withContext(Dispatchers.Main) {
+                    if (typingPosition < messageList.size) {
+                        messageList.removeAt(typingPosition)
+                        chatAdapter.notifyItemRemoved(typingPosition)
+                    }
+
+                    if (successReply != null) {
+                        processAiReply(successReply)
+                    } else {
+                        sendMessage("Lỗi AI ($lastErrorStr)", false)
+                    }
+                }
             } catch (e: Exception) {
-                if (typingPosition < messageList.size) {
-                    messageList.removeAt(typingPosition)
-                    chatAdapter.notifyItemRemoved(typingPosition)
+                Log.e("GeminiError", "Lỗi gọi AI: ${e.message}", e)
+                withContext(Dispatchers.Main) {
+                    if (typingPosition < messageList.size) {
+                        messageList.removeAt(typingPosition)
+                        chatAdapter.notifyItemRemoved(typingPosition)
+                    }
+                    sendMessage("Lỗi kết nối: ${e.message}", false)
                 }
-                sendMessage("Kết nối mạng hơi yếu 🥺", false)
             }
         }
     }

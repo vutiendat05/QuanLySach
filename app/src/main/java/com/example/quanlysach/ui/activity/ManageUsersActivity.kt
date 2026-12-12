@@ -38,7 +38,7 @@ class ManageUsersActivity : AppCompatActivity() {
             onBackPressedDispatcher.onBackPressed() // Hoặc dùng finish()
         }
 
-        dbRef = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Users")
+        dbRef = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("Users")
 
         setupRecyclerView()
         setupBottomNav()

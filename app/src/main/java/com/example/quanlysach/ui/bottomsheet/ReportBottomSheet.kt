@@ -110,7 +110,7 @@ class ReportBottomSheet : BottomSheetDialogFragment() {
         )
 
         FirebaseDatabase.getInstance(
-            "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+            "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
         ).getReference("Notifications/$username").push().setValue(notif)
     }
 }

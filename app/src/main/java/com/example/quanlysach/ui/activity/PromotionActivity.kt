@@ -38,7 +38,7 @@ class PromotionActivity : AppCompatActivity() {
     private var currentChipFilter = "ALL"
     private var username: String = "" // Thêm biến lưu username
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

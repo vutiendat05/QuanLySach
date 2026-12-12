@@ -25,7 +25,7 @@ class AddressListActivity : AppCompatActivity() {
 
     private val addressList = mutableListOf<Address>()
     private var username: String = ""
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private lateinit var adapter: AddressAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {

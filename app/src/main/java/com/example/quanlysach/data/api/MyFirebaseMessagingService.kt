@@ -28,7 +28,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(remoteMessage)
 
         // 1. Lấy dữ liệu từ data payload gửi về
-        val title = remoteMessage.data["title"] ?: remoteMessage.notification?.title ?: "Thông báo từ HEDUCI Lib"
+        val title = remoteMessage.data["title"] ?: remoteMessage.notification?.title ?: "Thông báo từ BookNode"
         val body = remoteMessage.data["content"] ?: remoteMessage.data["body"] ?: remoteMessage.notification?.body ?: ""
         val imageUrl = remoteMessage.data["image"]
 

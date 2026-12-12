@@ -39,7 +39,7 @@ class ManageBooksActivity : AppCompatActivity() {
     private val fullList = mutableListOf<Book>()
 
     private val dbRef = FirebaseDatabase.getInstance(
-        "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     ).getReference("Books")
 
     private val IMBB_API_KEY = "ed361b16e0c52c67d1122f4d031bbe85"
@@ -404,7 +404,7 @@ class ManageBooksActivity : AppCompatActivity() {
             .setMessage("Bạn có chắc muốn xóa cuốn '${b.tenSach}' không?")
             .setPositiveButton("Xóa") { _, _ ->
                 dbRef.child(b.id).removeValue().addOnSuccessListener {
-                    val db = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+                    val db = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                     val videoDbRef = db.getReference("Videos")
                     val userLikesRef = db.getReference("video_user_likes")
 

@@ -44,7 +44,7 @@ class ManageVoucherActivity : AppCompatActivity() {
     private var currentChipCheckedId = R.id.chipAll
 
     // FIREBASE
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private val dbRef = FirebaseDatabase.getInstance(dbUrl).getReference("Vouchers")
 
     private var voucherListener: ValueEventListener? = null

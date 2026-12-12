@@ -53,7 +53,7 @@ class AddVoucherActivity : AppCompatActivity() {
 
     private val database by lazy {
         FirebaseDatabase.getInstance(
-            "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+            "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
         ).reference
     }
 

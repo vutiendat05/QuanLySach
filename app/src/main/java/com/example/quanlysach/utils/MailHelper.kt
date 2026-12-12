@@ -9,18 +9,23 @@ import javax.mail.internet.MimeMessage
 
 object MailHelper {
 
-    private const val USER = "quanlysach08@gmail.com"
-    private const val PASS = "rkniwxhewtjrdikt"
+    private const val USER = "datdeptrai34hd@gmail.com"
+    private const val PASS = "kpyfctutolrbaclm"
 
-    private const val ADMIN_EMAIL = "quanlysach08@gmail.com"
+    private const val ADMIN_EMAIL = "datdeptrai34hd@gmail.com"
 
     fun sendOTP(toEmail: String, otpCode: String) {
-        val props = Properties()
-        props["mail.smtp.auth"] = "true"
-        props["mail.smtp.starttls.enable"] = "true"
-        props["mail.smtp.host"] = "smtp.gmail.com"
-        props["mail.smtp.port"] = "587"
-        props["mail.smtp.ssl.trust"] = "smtp.gmail.com"
+        val props = Properties().apply {
+            put("mail.smtp.host", "smtp.gmail.com")
+            put("mail.smtp.socketFactory.port", "465")
+            put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory")
+            put("mail.smtp.auth", "true")
+            put("mail.smtp.port", "465")
+            put("mail.smtp.ssl.enable", "true")
+            put("mail.smtp.ssl.trust", "*")
+            put("mail.smtp.connectiontimeout", "10000")
+            put("mail.smtp.timeout", "10000")
+        }
 
         val session = Session.getInstance(props, object : Authenticator() {
             override fun getPasswordAuthentication(): PasswordAuthentication {
@@ -29,17 +34,29 @@ object MailHelper {
         })
 
         try {
-            val message = MimeMessage(session)
-            message.setFrom(InternetAddress(USER))
-            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail))
-            message.subject = "Mã xác minh OTP"
-            message.setText("Mã OTP của bạn là: $otpCode")
+            val message = MimeMessage(session).apply {
+                setFrom(InternetAddress(USER, "Nhà sách BookNode"))
+                setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail))
+                subject = "Mã xác minh OTP khôi phục mật khẩu - BookNode"
+                setContent("""
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+                        <h2 style="color: #2563EB;">Mã xác minh OTP - BookNode</h2>
+                        <p>Xin chào,</p>
+                        <p>Bạn vừa yêu cầu lấy lại mật khẩu cho tài khoản ứng dụng <b>BookNode</b>.</p>
+                        <p style="font-size: 16px;">Mã OTP của bạn là:</p>
+                        <div style="background: #F1F5F9; padding: 15px; text-align: center; border-radius: 8px; font-size: 28px; font-weight: bold; letter-spacing: 5px; color: #1E40AF;">
+                            $otpCode
+                        </div>
+                        <p style="margin-top: 15px; font-size: 13px; color: #64748B;">Mã này có hiệu lực trong vòng 5 phút. Vui lòng không chia sẻ mã này cho bất kỳ ai.</p>
+                    </div>
+                """.trimIndent(), "text/html; charset=utf-8")
+            }
 
             Transport.send(message)
 
         } catch (e: Exception) {
             e.printStackTrace()
-            throw RuntimeException(e)
+            throw RuntimeException("Lỗi gửi mail SMTP: ${e.message}", e)
         }
     }
 
@@ -56,9 +73,12 @@ object MailHelper {
         try {
             val props = Properties().apply {
                 put("mail.smtp.host", "smtp.gmail.com")
-                put("mail.smtp.port", "587")
+                put("mail.smtp.socketFactory.port", "465")
+                put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory")
                 put("mail.smtp.auth", "true")
-                put("mail.smtp.starttls.enable", "true")
+                put("mail.smtp.port", "465")
+                put("mail.smtp.ssl.enable", "true")
+                put("mail.smtp.ssl.trust", "*")
             }
 
             val session = Session.getInstance(props, object : Authenticator() {
@@ -67,9 +87,9 @@ object MailHelper {
             })
 
             val message = MimeMessage(session).apply {
-                setFrom(InternetAddress(USER))
+                setFrom(InternetAddress(USER, "Nhà sách BookNode"))
                 setRecipients(Message.RecipientType.TO, InternetAddress.parse(ADMIN_EMAIL))
-                subject = "[Live App] $type từ người dùng"
+                subject = "[BookNode App] $type từ người dùng"
                 setText("""
                     Loại hành động : $type
                     Lý do          : $reason

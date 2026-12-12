@@ -5,7 +5,7 @@ import com.google.firebase.database.ServerValue
 
 object NotificationHelper {
 
-    private val database = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/").reference
+    private val database = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/").reference
 
     /**
      * @param type: "order" hoặc "review"

@@ -17,7 +17,7 @@ import java.util.*
 
 class UserOrderDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityUserOrderDetailBinding
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

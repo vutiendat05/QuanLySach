@@ -35,7 +35,7 @@ class VideoThumbnailAdapter(
         holder.tvTitle.text = item.title
 
         if (item.bookId.isNotEmpty()) {
-            FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+            FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                 .getReference("Books/${item.bookId}/hinhAnh")
                 .addListenerForSingleValueEvent(object : ValueEventListener {
                     override fun onDataChange(snapshot: DataSnapshot) {

@@ -26,7 +26,7 @@ class BookAdapter(
 
     // Firebase URL
     private val dbUrl =
-        "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     class BookViewHolder(view: View) : RecyclerView.ViewHolder(view) {
 

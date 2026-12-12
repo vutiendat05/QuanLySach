@@ -41,7 +41,7 @@ class EditProfileActivity : AppCompatActivity() {
 
     private val dbRef: DatabaseReference by lazy {
         FirebaseDatabase
-            .getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+            .getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
             .getReference("Users")
     }
 

@@ -89,11 +89,11 @@ class PromotionAdapter(
         val saved = isVoucherSaved(item)
         if (saved) {
             holder.btnAction.text = "Dùng ngay"
-            holder.btnAction.setBackgroundColor(Color.parseColor("#D65B82")) // Màu hồng Heduci
+            holder.btnAction.setBackgroundColor(Color.parseColor("#D65B82")) // Màu hồng BookNode
             holder.btnAction.setOnClickListener { onUseClick(item) }
         } else {
             holder.btnAction.text = "Lưu mã"
-            holder.btnAction.setBackgroundColor(Color.parseColor("#D65B82")) // Màu hồng Heduci
+            holder.btnAction.setBackgroundColor(Color.parseColor("#D65B82")) // Màu hồng BookNode
             holder.btnAction.setOnClickListener { onSaveClick(item) }
         }
 

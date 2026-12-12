@@ -50,7 +50,7 @@ class CartActivity : AppCompatActivity() {
     private lateinit var cartRef: DatabaseReference
 
     private val dbUrl =
-        "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     // =====================================================
     // LIFECYCLE

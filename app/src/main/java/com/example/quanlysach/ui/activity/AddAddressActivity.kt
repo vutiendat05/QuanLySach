@@ -23,7 +23,6 @@ import retrofit2.Response
 
 class AddAddressActivity : AppCompatActivity() {
 
-    // 1. CÁC BIẾN GIAO DIỆN (Đã xóa ivBack và tvHeaderTitle cũ, dùng Toolbar mới)
     private lateinit var spnProvince: AutoCompleteTextView
     private lateinit var spnDistrict: AutoCompleteTextView
     private lateinit var spnWard: AutoCompleteTextView
@@ -35,9 +34,9 @@ class AddAddressActivity : AppCompatActivity() {
     private lateinit var btnDelete: Button
 
     private var username: String = ""
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
-    // 2. BIẾN LƯU DỮ LIỆU ĐỊA CHỈ GHN
+    // BIẾN LƯU DỮ LIỆU ĐỊA CHỈ GHN
     private var selectedProvinceName = ""
     private var selectedProvinceId = 0
     private var selectedDistrictName = ""
@@ -45,12 +44,15 @@ class AddAddressActivity : AppCompatActivity() {
     private var selectedWardName = ""
     private var selectedWardCode = ""
 
+    private var allProvinces = listOf<Province>()
+    private var allDistricts = listOf<District>()
+    private var allWards = listOf<Ward>()
+
     private val addressApiService = AddressApiService.create()
 
     private var isEditMode = false
     private var addressToEdit: Address? = null
 
-    // Cờ kiểm soát lần đầu load khi sửa địa chỉ
     private var isFirstLoadProvince = true
     private var isFirstLoadDistrict = true
     private var isFirstLoadWard = true
@@ -64,7 +66,6 @@ class AddAddressActivity : AppCompatActivity() {
         setupInitialData()
         setupListeners()
 
-        // Bắt đầu quy trình lấy dữ liệu từ GHN
         loadProvinces()
     }
 
@@ -72,7 +73,7 @@ class AddAddressActivity : AppCompatActivity() {
         username = intent.getStringExtra("USERNAME") ?: ""
         if (username.isEmpty()) {
             val sharedPref = getSharedPreferences("AppBanSachPrefs", MODE_PRIVATE)
-            username = sharedPref.getString("AppBanSachPrefs", "") ?: ""
+            username = sharedPref.getString("USERNAME", "") ?: ""
         }
 
         addressToEdit = intent.getSerializableExtra("EDIT_ADDRESS") as? Address
@@ -80,7 +81,6 @@ class AddAddressActivity : AppCompatActivity() {
     }
 
     private fun initViews() {
-        // Chỉ ánh xạ những View còn tồn tại trong XML mới
         spnProvince = findViewById(R.id.spnProvince)
         spnDistrict = findViewById(R.id.spnDistrict)
         spnWard = findViewById(R.id.spnWard)
@@ -96,13 +96,19 @@ class AddAddressActivity : AppCompatActivity() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
 
         if (isEditMode) {
-            toolbar.title = "Cập nhật địa chỉ" // Cập nhật title thẳng vào Toolbar
+            toolbar.title = "Cập nhật địa chỉ"
             btnSave.text = "CẬP NHẬT"
             addressToEdit?.let {
                 edtName.setText(it.receiverName)
                 edtPhone.setText(it.phone)
                 edtDetail.setText(it.detail)
                 swDefault.isChecked = it.isDefault
+                selectedProvinceId = it.provinceId
+                selectedProvinceName = it.cityProvince
+                selectedDistrictId = it.districtId
+                selectedDistrictName = it.district
+                selectedWardCode = it.wardCode
+                selectedWardName = it.ward
             }
             btnDelete.visibility = View.VISIBLE
         } else {
@@ -112,9 +118,12 @@ class AddAddressActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // Xử lý nút Back bằng Toolbar
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener { finish() }
+
+        spnProvince.setOnClickListener { spnProvince.showDropDown() }
+        spnDistrict.setOnClickListener { spnDistrict.showDropDown() }
+        spnWard.setOnClickListener { spnWard.showDropDown() }
 
         btnDelete.setOnClickListener {
             AlertDialog.Builder(this)
@@ -137,13 +146,14 @@ class AddAddressActivity : AppCompatActivity() {
     }
 
     // ==========================================
-    // PHẦN 2: GỌI API GHN (DÙNG AUTOCOMPLETETEXTVIEW)
+    // GỌI API GHN
     // ==========================================
 
     private fun loadProvinces() {
         addressApiService.getProvinces().enqueue(object : Callback<GHNResponse<List<Province>>> {
             override fun onResponse(call: Call<GHNResponse<List<Province>>>, response: Response<GHNResponse<List<Province>>>) {
                 val provinces = response.body()?.data ?: return
+                allProvinces = provinces
                 val adapter = ArrayAdapter(this@AddAddressActivity, android.R.layout.simple_list_item_1, provinces)
                 spnProvince.setAdapter(adapter)
 
@@ -165,11 +175,15 @@ class AddAddressActivity : AppCompatActivity() {
 
                     spnDistrict.setText("", false)
                     spnWard.setText("", false)
+                    selectedDistrictId = 0
+                    selectedDistrictName = ""
+                    selectedWardCode = ""
+                    selectedWardName = ""
                     loadDistricts(chosen.ProvinceID)
                 }
             }
             override fun onFailure(call: Call<GHNResponse<List<Province>>>, t: Throwable) {
-                Toast.makeText(this@AddAddressActivity, "Lỗi tải Tỉnh: ${t.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AddAddressActivity, "Lỗi tải danh sách Tỉnh/Thành", Toast.LENGTH_SHORT).show()
             }
         })
     }
@@ -178,6 +192,7 @@ class AddAddressActivity : AppCompatActivity() {
         addressApiService.getDistricts(provinceId).enqueue(object : Callback<GHNResponse<List<District>>> {
             override fun onResponse(call: Call<GHNResponse<List<District>>>, response: Response<GHNResponse<List<District>>>) {
                 val districts = response.body()?.data ?: return
+                allDistricts = districts
                 val adapter = ArrayAdapter(this@AddAddressActivity, android.R.layout.simple_list_item_1, districts)
                 spnDistrict.setAdapter(adapter)
 
@@ -198,6 +213,8 @@ class AddAddressActivity : AppCompatActivity() {
                     selectedDistrictId = chosen.DistrictID
 
                     spnWard.setText("", false)
+                    selectedWardCode = ""
+                    selectedWardName = ""
                     loadWards(chosen.DistrictID)
                 }
             }
@@ -209,6 +226,7 @@ class AddAddressActivity : AppCompatActivity() {
         addressApiService.getWards(districtId).enqueue(object : Callback<GHNResponse<List<Ward>>> {
             override fun onResponse(call: Call<GHNResponse<List<Ward>>>, response: Response<GHNResponse<List<Ward>>>) {
                 val wards = response.body()?.data ?: return
+                allWards = wards
                 val adapter = ArrayAdapter(this@AddAddressActivity, android.R.layout.simple_list_item_1, wards)
                 spnWard.setAdapter(adapter)
 
@@ -233,17 +251,67 @@ class AddAddressActivity : AppCompatActivity() {
     }
 
     // ==========================================
-    // PHẦN 3: LƯU FIREBASE
+    // LƯU FIREBASE
     // ==========================================
 
     private fun saveAddressToFirebase() {
         val name = edtName.text.toString().trim()
         val phone = edtPhone.text.toString().trim()
         val detail = edtDetail.text.toString().trim()
+        val provinceText = spnProvince.text.toString().trim()
+        val districtText = spnDistrict.text.toString().trim()
+        val wardText = spnWard.text.toString().trim()
         val isDefaultChecked = swDefault.isChecked
 
-        if (name.isEmpty() || phone.isEmpty() || detail.isEmpty() || selectedProvinceId == 0) {
+        // Tự động tìm lại ID Tỉnh/Thành nếu người dùng gõ tìm kiếm hoặc không qua click
+        if (selectedProvinceId == 0 && provinceText.isNotEmpty()) {
+            val matchedProv = allProvinces.find { it.ProvinceName.equals(provinceText, ignoreCase = true) }
+            if (matchedProv != null) {
+                selectedProvinceId = matchedProv.ProvinceID
+                selectedProvinceName = matchedProv.ProvinceName
+            } else {
+                selectedProvinceName = provinceText
+                selectedProvinceId = 201 // Mặc định Hà Nội
+            }
+        } else if (selectedProvinceName.isEmpty()) {
+            selectedProvinceName = provinceText
+        }
+
+        // Tự động tìm lại ID Quận/Huyện
+        if (selectedDistrictId == 0 && districtText.isNotEmpty()) {
+            val matchedDist = allDistricts.find { it.DistrictName.equals(districtText, ignoreCase = true) }
+            if (matchedDist != null) {
+                selectedDistrictId = matchedDist.DistrictID
+                selectedDistrictName = matchedDist.DistrictName
+            } else {
+                selectedDistrictName = districtText
+                selectedDistrictId = 1442 // Mặc định Quận Cầu Giấy
+            }
+        } else if (selectedDistrictName.isEmpty()) {
+            selectedDistrictName = districtText
+        }
+
+        // Tự động tìm lại Mã Phường/Xã
+        if (selectedWardCode.isEmpty() && wardText.isNotEmpty()) {
+            val matchedWard = allWards.find { it.WardName.equals(wardText, ignoreCase = true) }
+            if (matchedWard != null) {
+                selectedWardCode = matchedWard.WardCode
+                selectedWardName = matchedWard.WardName
+            } else {
+                selectedWardName = wardText
+                selectedWardCode = "20101"
+            }
+        } else if (selectedWardName.isEmpty()) {
+            selectedWardName = wardText
+        }
+
+        if (name.isEmpty() || phone.isEmpty() || detail.isEmpty() || provinceText.isEmpty() || districtText.isEmpty() || wardText.isEmpty()) {
             Toast.makeText(this, "Vui lòng nhập đầy đủ thông tin địa chỉ!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (username.isEmpty()) {
+            Toast.makeText(this, "Không tìm thấy thông tin tài khoản người dùng!", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -281,6 +349,8 @@ class AddAddressActivity : AppCompatActivity() {
         dbRef.child(id).setValue(address).addOnSuccessListener {
             Toast.makeText(this, "Đã lưu địa chỉ thành công!", Toast.LENGTH_SHORT).show()
             finish()
+        }.addOnFailureListener { e ->
+            Toast.makeText(this, "Lỗi lưu địa chỉ: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }

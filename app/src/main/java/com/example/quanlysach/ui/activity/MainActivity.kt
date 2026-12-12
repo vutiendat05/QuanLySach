@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.*
 import android.text.Editable
 import android.text.TextWatcher
@@ -30,7 +31,6 @@ import com.example.quanlysach.ui.adapter.BookSuggestAdapter
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.firebase.database.*
-import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.AndroidEntryPoint
 import java.net.URL
 import java.util.concurrent.Executors
@@ -38,7 +38,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 
 @AndroidEntryPoint
-@UnstableApi
 class MainActivity : AppCompatActivity() {
 
     // UI
@@ -91,7 +90,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabKyNang: LinearLayout
     private lateinit var tabs: List<LinearLayout>
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private val dbRef = FirebaseDatabase.getInstance(dbUrl).getReference("Books")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -582,24 +581,6 @@ class MainActivity : AppCompatActivity() {
 
         tabs = listOf(tabTatCa, tabCuocSong, tabNgonTinh, tabKinhTe, tabThieuNhi, tabVanHoc, tabKyNang)
 
-        fun setActive(selected: LinearLayout) {
-            tabs.forEach { layout ->
-                // Đặt lại trạng thái không chọn cho toàn bộ khối
-                layout.setBackgroundResource(R.drawable.bg_tab_inactive)
-
-                // Tìm TextView (nằm ở vị trí 1 trong layout) để đổi màu
-                val tv = layout.getChildAt(1) as TextView
-                tv.setTextColor(Color.parseColor("#888888")) // Màu xám lúc không chọn
-                tv.typeface = Typeface.DEFAULT
-            }
-
-            // Cấu hình trạng thái đang chọn
-            selected.setBackgroundResource(R.drawable.bg_tab_active)
-            val tvSelected = selected.getChildAt(1) as TextView
-            tvSelected.setTextColor(Color.WHITE) // Hoặc màu bạn muốn khi chọn
-            tvSelected.typeface = Typeface.DEFAULT_BOLD
-        }
-
         tabTatCa.setOnClickListener { setActive(tabTatCa); filterByCategory("tat_ca") }
         tabCuocSong.setOnClickListener { setActive(tabCuocSong); filterByCategory("cuoc_song") }
         tabNgonTinh.setOnClickListener { setActive(tabNgonTinh); filterByCategory("ngon_tinh") }
@@ -608,6 +589,20 @@ class MainActivity : AppCompatActivity() {
         tabVanHoc.setOnClickListener { setActive(tabVanHoc); filterByCategory("van_hoc") }
         tabKyNang.setOnClickListener { setActive(tabKyNang); filterByCategory("ky_nang") }
     }
+
+    private fun getCategoryColor(categoryLayout: LinearLayout): String {
+        return when (categoryLayout.id) {
+            R.id.tabTatCa -> "#2563EB"     // Xanh Royal (Tất cả)
+            R.id.tabCuocSong -> "#10B981"  // Xanh Bạc Hà (Cuộc sống)
+            R.id.tabNgonTinh -> "#E05275"  // Hồng Ngọt Ngào (Ngôn tình)
+            R.id.tabKinhTe -> "#059669"    // Xanh Lục Bảo (Kinh tế)
+            R.id.tabThieuNhi -> "#F59E0B"  // Vàng Cam (Thiếu nhi)
+            R.id.tabVanHoc -> "#3F51B5"    // Xanh Chàm Cổ Điển (Văn học)
+            R.id.tabKyNang -> "#8B5CF6"    // Tím Trí Tuệ (Kỹ năng)
+            else -> "#2563EB"
+        }
+    }
+
     private fun setActive(selected: LinearLayout) {
         tabs.forEach { layout ->
             layout.setBackgroundResource(R.drawable.bg_tab_inactive)
@@ -617,8 +612,15 @@ class MainActivity : AppCompatActivity() {
             tv.typeface = Typeface.DEFAULT
         }
 
-        // Khi chọn: đổi background và đổ bóng nhẹ
-        selected.setBackgroundResource(R.drawable.bg_tab_active)
+        // Cấu hình trạng thái đang chọn với màu nền bo góc riêng biệt cho từng thể loại
+        val colorHex = getCategoryColor(selected)
+        val drawable = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 20f * resources.displayMetrics.density
+            setColor(Color.parseColor(colorHex))
+        }
+
+        selected.background = drawable
         selected.elevation = 4f // Tạo độ nổi so với màn hình
 
         val tvSelected = selected.getChildAt(1) as TextView

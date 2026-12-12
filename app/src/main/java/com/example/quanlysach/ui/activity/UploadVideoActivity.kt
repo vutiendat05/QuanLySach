@@ -69,7 +69,7 @@ class UploadVideoActivity : AppCompatActivity() {
 
     // load name sách
     private fun loadBookName(bookId: String) {
-        val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
         FirebaseDatabase.getInstance(dbUrl).getReference("Books").child(bookId)
             .addListenerForSingleValueEvent(object : ValueEventListener {
@@ -127,7 +127,7 @@ class UploadVideoActivity : AppCompatActivity() {
             Toast.makeText(this, "Lỗi: Không tìm thấy ID sách!", Toast.LENGTH_SHORT).show()
             return
         }
-        val db = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        val db = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
         val desc = findViewById<EditText>(R.id.etDescription).text.toString().trim()
 
         // 1. Lưu link video vào Books (Giữ nguyên logic cũ của bạn)

@@ -31,7 +31,7 @@ class BookDetailActivity : AppCompatActivity() {
     // =====================================================
 
     private val dbUrl =
-        "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     private lateinit var dbRef: DatabaseReference
 

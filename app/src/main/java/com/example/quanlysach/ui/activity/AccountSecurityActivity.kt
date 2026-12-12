@@ -50,7 +50,7 @@ class AccountSecurityActivity : AppCompatActivity() {
         currentUsername = pref.getString("USERNAME", "") ?: ""
         tvUsernameFixed.text = currentUsername
 
-        val dbRef = FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        val dbRef = FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
             .getReference("Users")
 
         dbRef.child(currentUsername).get().addOnSuccessListener { snapshot ->

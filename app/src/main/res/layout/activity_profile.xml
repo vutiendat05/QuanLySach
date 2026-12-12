@@ -96,7 +96,7 @@
                 app:layout_constraintTop_toTopOf="@id/imgAvatar"
                 app:layout_constraintStart_toEndOf="@id/imgAvatar"
                 android:layout_marginTop="6dp"
-                tools:text="Huệ Duyên" />
+                tools:text="Tiến Đạt" />
 
             <TextView
                 android:id="@+id/tvUserEmail"
@@ -107,7 +107,7 @@
                 android:textSize="13sp"
                 app:layout_constraintStart_toStartOf="@id/tvName"
                 app:layout_constraintTop_toBottomOf="@id/tvName"
-                tools:text="duyen@gmail.com" />
+                tools:text="dat@gmail.com" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardOrders"

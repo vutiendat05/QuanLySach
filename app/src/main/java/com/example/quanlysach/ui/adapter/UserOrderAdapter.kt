@@ -133,7 +133,7 @@ class UserOrderAdapter(
     }
 
     private fun performCancel(context: Context, order: Order, reason: String) {
-        val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
         val ref = FirebaseDatabase.getInstance(dbUrl).getReference("Orders")
             .child(order.orderId)
 

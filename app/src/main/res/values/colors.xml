@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Basic Colors -->
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
     <color name="shopee_orange">#EE4D2D</color>
     <color name="orange_shopee">#EE4D2D</color>
     <color name="gray">#757575</color>
@@ -8,9 +10,30 @@
     <color name="grey_300">#E0E0E0</color>
     <color name="purple_500">#6200EE</color>
     <color name="teal_700">#018786</color>
-
-    <color name="black">#FF000000</color>
     <color name="blue_primary">#1D4ED8</color>
-
     <color name="pink_primary">#D97A91</color>
+
+    <!-- Royal Blue Palette -->
+    <color name="menu_bg_blue">#1E40AF</color>
+    <color name="btn_primary_blue">#2563EB</color>
+    <color name="btn_inactive_bg_blue">#F1F5F9</color>
+    <color name="btn_inactive_text_blue">#475569</color>
+
+    <!-- Indigo Violet Palette -->
+    <color name="menu_bg_indigo">#4F46E5</color>
+    <color name="btn_primary_indigo">#6366F1</color>
+    <color name="btn_inactive_bg_indigo">#F3F4F6</color>
+    <color name="btn_inactive_text_indigo">#6B7280</color>
+
+    <!-- Coral Orange Palette -->
+    <color name="menu_bg_orange">#E65100</color>
+    <color name="btn_primary_orange">#EE4D2D</color>
+    <color name="btn_inactive_bg_orange">#FFF1F0</color>
+    <color name="btn_inactive_text_orange">#EE4D2D</color>
+
+    <!-- Rose Pink Palette -->
+    <color name="menu_bg_rose">#9F2B68</color>
+    <color name="btn_primary_rose">#E05275</color>
+    <color name="btn_inactive_bg_rose">#FDE8EF</color>
+    <color name="btn_inactive_text_rose">#D65B82</color>
 </resources>

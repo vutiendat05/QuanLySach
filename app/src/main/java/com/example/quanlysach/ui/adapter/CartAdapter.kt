@@ -17,7 +17,7 @@ class CartAdapter(
     private val onAmountChanged: () -> Unit
 ) : RecyclerView.Adapter<CartAdapter.CartViewHolder>() {
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     // Ref tới giỏ hàng
     private val dbRef = FirebaseDatabase.getInstance(dbUrl).getReference("Carts").child(username)

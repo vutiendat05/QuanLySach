@@ -27,7 +27,7 @@ class StreamerProfileActivity : AppCompatActivity() {
 
     private lateinit var bookAdapter: BookAdapter
     private lateinit var videoAdapter: VideoThumbnailAdapter
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     private lateinit var tvTotalVideos: TextView
     private lateinit var tvTotalProducts: TextView

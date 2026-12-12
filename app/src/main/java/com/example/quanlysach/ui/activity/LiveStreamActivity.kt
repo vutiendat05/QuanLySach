@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class LiveStreamActivity : AppCompatActivity() {
 
     private lateinit var viewPager: ViewPager2
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

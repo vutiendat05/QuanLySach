@@ -360,7 +360,7 @@ class LiveStreamFragment : Fragment() {
                             playStream(state.info.streamUrl)
 
                             // Đếm số lượng comment realtime
-                            FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+                            FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                                 .getReference("video_comments/${state.info.streamId}")
                                 .addValueEventListener(object : ValueEventListener {
                                     override fun onDataChange(snapshot: DataSnapshot) {
@@ -390,7 +390,7 @@ class LiveStreamFragment : Fragment() {
                 launch {
                     viewModel.uiState.collect { state ->
                         if (state is LiveStreamUiState.Success) {
-                            FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+                            FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                                 .getReference("Videos/${state.info.streamId}/shareCount")
                                 .addValueEventListener(object : ValueEventListener {
                                     override fun onDataChange(snapshot: DataSnapshot) {
@@ -405,7 +405,7 @@ class LiveStreamFragment : Fragment() {
                 // Lắng nghe Sách liên quan đi kèm video
                 launch {
                     viewModel.linkedBook.collect { book ->
-                        FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+                        FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                             .getReference("Books")
                             .addListenerForSingleValueEvent(object : ValueEventListener {
                                 override fun onDataChange(snapshot: DataSnapshot) {
@@ -510,7 +510,7 @@ class LiveStreamFragment : Fragment() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 1001) {
-            FirebaseDatabase.getInstance("https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/")
+            FirebaseDatabase.getInstance("https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/")
                 .getReference("Videos/$lastSharedStreamId/shareCount")
                 .runTransaction(object : Transaction.Handler {
                     override fun doTransaction(data: MutableData): Transaction.Result {

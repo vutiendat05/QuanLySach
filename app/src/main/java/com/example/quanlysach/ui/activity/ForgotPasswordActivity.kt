@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 
 class ForgotPasswordActivity : AppCompatActivity() {
 
-    private val databaseUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val databaseUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,37 +46,49 @@ class ForgotPasswordActivity : AppCompatActivity() {
             // Hiển thị trạng thái đang xử lý
             Toast.makeText(this, "Đang kiểm tra tài khoản...", Toast.LENGTH_SHORT).show()
 
+            btnSend.isEnabled = false
+            btnSend.text = "Đang gửi OTP..."
+
             val dbRef = FirebaseDatabase.getInstance(databaseUrl).getReference("Users")
 
-            // Kiểm tra xem Email có tồn tại trong hệ thống không
-            dbRef.orderByChild("email").equalTo(emailInput)
-                .addListenerForSingleValueEvent(object : ValueEventListener {
-                    override fun onDataChange(snapshot: DataSnapshot) {
-                        if (snapshot.exists()) {
-                            var username = ""
-                            // Lấy username từ dữ liệu tìm được
-                            for (userSnapshot in snapshot.children) {
-                                username = userSnapshot.key.toString()
-                            }
+            // Kiểm tra xem Email có tồn tại trong hệ thống không (không phân biệt hoa/thường)
+            dbRef.addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    var foundUsername: String? = null
+                    var foundEmail: String? = null
 
-                            // Tiến hành gửi OTP
-                            guiOTP(emailInput, username)
-                        } else {
-                            Toast.makeText(this@ForgotPasswordActivity, "Email này chưa được đăng ký!", Toast.LENGTH_LONG).show()
+                    for (userSnapshot in snapshot.children) {
+                        val dbEmail = userSnapshot.child("email").value?.toString()?.trim() ?: ""
+                        if (dbEmail.equals(emailInput, ignoreCase = true)) {
+                            foundUsername = userSnapshot.key.toString()
+                            foundEmail = dbEmail
+                            break
                         }
                     }
 
-                    override fun onCancelled(error: DatabaseError) {
-                        Toast.makeText(this@ForgotPasswordActivity, "Lỗi Firebase: ${error.message}", Toast.LENGTH_SHORT).show()
+                    if (foundUsername != null && foundEmail != null) {
+                        // Tiến hành gửi OTP
+                        guiOTP(foundEmail, foundUsername, btnSend)
+                    } else {
+                        btnSend.isEnabled = true
+                        btnSend.text = "Gửi mã OTP"
+                        Toast.makeText(this@ForgotPasswordActivity, "Email '$emailInput' chưa được đăng ký trong hệ thống!", Toast.LENGTH_LONG).show()
                     }
-                })
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    btnSend.isEnabled = true
+                    btnSend.text = "Gửi mã OTP"
+                    Toast.makeText(this@ForgotPasswordActivity, "Lỗi Firebase: ${error.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
         }
     }
 
     /**
      * Hàm xử lý gửi OTP qua Email và chuyển màn hình
      */
-    private fun guiOTP(email: String, username: String) {
+    private fun guiOTP(email: String, username: String, btnSend: Button) {
         val otp = (100000..999999).random().toString()
 
         // Sử dụng Coroutine với Dispatchers.IO để xử lý tác vụ mạng ngầm
@@ -87,6 +99,8 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
                 // Sau khi gửi xong, quay về Dispatchers.Main để cập nhật giao diện
                 withContext(Dispatchers.Main) {
+                    btnSend.isEnabled = true
+                    btnSend.text = "Gửi mã OTP"
                     Toast.makeText(this@ForgotPasswordActivity, "Mã OTP đã được gửi vào Email của bạn!", Toast.LENGTH_SHORT).show()
 
                     val intent = Intent(this@ForgotPasswordActivity, VerifyOTPActivity::class.java)
@@ -99,6 +113,8 @@ class ForgotPasswordActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 // Xử lý khi gặp lỗi gửi mail (phải về luồng chính mới hiện Toast được)
                 withContext(Dispatchers.Main) {
+                    btnSend.isEnabled = true
+                    btnSend.text = "Gửi mã OTP"
                     Toast.makeText(this@ForgotPasswordActivity, "Lỗi gửi mail: ${e.message}", Toast.LENGTH_LONG).show()
                     Log.e("MailError", "Chi tiết lỗi: ${e.stackTraceToString()}")
                 }

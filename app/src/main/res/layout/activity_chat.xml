@@ -61,7 +61,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:hint="Hỏi Huệ về sách nhé..."
+            android:hint="Hỏi Đạt dz về sách nhé..."
             android:minHeight="45dp"
             android:paddingStart="12dp"
             android:textSize="15sp" />

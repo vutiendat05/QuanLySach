@@ -24,7 +24,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var btnBack: ImageView
     private lateinit var cbRemember: CheckBox
 
-    private val databaseUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val databaseUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

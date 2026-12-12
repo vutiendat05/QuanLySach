@@ -17,7 +17,7 @@ import com.google.firebase.database.*
 class AdminChatListActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAdminChatListBinding
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     private lateinit var database: DatabaseReference
 
     private val roomsMap = mutableMapOf<String, AdminChatRoom>()

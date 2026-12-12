@@ -1,13 +1,14 @@
 {
   "project_info": {
-    "project_number": "785467540135",
-    "project_id": "quanlysach-cd026",
-    "storage_bucket": "quanlysach-cd026.firebasestorage.app"
+    "project_number": "319619420691",
+    "firebase_url": "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "booknode-app",
+    "storage_bucket": "booknode-app.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:785467540135:android:458eddcb3e05c86d411182",
+        "mobilesdk_app_id": "1:319619420691:android:879cc218fa7dd1db2965e6",
         "android_client_info": {
           "package_name": "com.example.quanlysach"
         }
@@ -15,7 +16,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCBTqcnDnaP2TJTbgq0ETJ5cUzmaytsw5E"
+          "current_key": "AIzaSyAoelFqM5Levr1MpqOdJg7ofkDVraxVqAA"
         }
       ],
       "services": {

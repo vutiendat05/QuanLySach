@@ -25,7 +25,7 @@ class AllReviewsActivity : AppCompatActivity() {
     private val fullReviewList = mutableListOf<Review>() // Chứa tất cả data gốc
     private val displayList = mutableListOf<Review>()    // Chứa data đang hiển thị lên màn hình
 
-    private val dbUrl = "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     // Danh sách các nút lọc
     private lateinit var filterButtons: List<TextView>
@@ -75,11 +75,11 @@ class AllReviewsActivity : AppCompatActivity() {
     // Đổi màu và đổi bo góc nút lọc khi click vào
     private fun setActiveFilter(selectedBtn: TextView) {
         for (btn in filterButtons) {
-            // Đặt lại các nút chưa chọn thành nền hồng nhạt, chữ hồng đậm
+            // Đặt lại các nút chưa chọn thành nền xám nhạt, chữ tím indigo
             btn.setBackgroundResource(R.drawable.bg_filter_unselected)
-            btn.setTextColor(Color.parseColor("#FF3366"))
+            btn.setTextColor(Color.parseColor("#4F46E5"))
         }
-        // Nút được chọn sẽ thành nền hồng đậm, chữ trắng
+        // Nút được chọn sẽ thành nền tím indigo nổi bật, chữ trắng
         selectedBtn.setBackgroundResource(R.drawable.bg_filter_selected)
         selectedBtn.setTextColor(Color.WHITE)
     }

@@ -28,7 +28,7 @@ class ChatAdapter(
         private const val TYPE_BOT = 2
 
         private const val DB_URL =
-            "https://quanlysach-cd026-default-rtdb.asia-southeast1.firebasedatabase.app/"
+            "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
     }
 
     override fun getItemViewType(position: Int): Int {
