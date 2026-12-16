@@ -19,7 +19,6 @@ import com.google.firebase.database.ValueEventListener
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-@UnstableApi
 class LiveStreamActivity : AppCompatActivity() {
 
     private lateinit var viewPager: ViewPager2

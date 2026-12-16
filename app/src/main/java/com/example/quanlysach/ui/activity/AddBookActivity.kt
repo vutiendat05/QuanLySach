@@ -10,13 +10,20 @@ import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
+import com.cloudinary.android.MediaManager
+import com.cloudinary.android.callback.ErrorInfo
+import com.cloudinary.android.callback.UploadCallback
 import com.example.quanlysach.R
 import com.example.quanlysach.data.model.Book
 import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.storage.FirebaseStorage
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.*
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 
 class AddBookActivity : AppCompatActivity() {
@@ -142,7 +149,7 @@ class AddBookActivity : AppCompatActivity() {
         }
     }
 
-    // 🌟 HÀM TẢI VIDEO TRỰC TIẾP LÊN FIREBASE STORAGE
+    // 🌟 HÀM TẢI VIDEO LÊN CLOUDINARY VÀ LƯU SÁCH
     private fun uploadVideoAndSaveBook(
         id: String, ten: String, tacGia: String, gia: Int, soLuong: Int,
         moTa: String, theLoai: String, tags: List<String>
@@ -153,30 +160,55 @@ class AddBookActivity : AppCompatActivity() {
         progressVideoUpload.visibility = View.VISIBLE
         tvVideoProgress.visibility = View.VISIBLE
 
-        // Tạo đường dẫn lưu file trên Firebase Storage dựa theo thời gian thực
-        val storageRef = FirebaseStorage.getInstance()
-            .getReference("book_videos/${System.currentTimeMillis()}.mp4")
+        val uri = videoUri ?: return
 
-        storageRef.putFile(videoUri!!)
-            .addOnProgressListener { taskSnapshot ->
-                // Cập nhật phần trăm tiến trình tải lên
-                val progress = (100.0 * taskSnapshot.bytesTransferred / taskSnapshot.totalByteCount).toInt()
-                progressVideoUpload.progress = progress
-                tvVideoProgress.text = String.format("%d%%", progress)
-            }
-            .addOnSuccessListener {
-                // Tải lên Storage thành công -> Lấy URL phân phối trực tiếp công khai
-                storageRef.downloadUrl.addOnSuccessListener { uri ->
-                    uploadedVideoUrl = uri.toString()
-                    // Gọi hàm ghi thông tin vào Realtime Database
-                    saveBookToFirebase(id, ten, tacGia, gia, soLuong, moTa, theLoai, tags, uploadedVideoUrl)
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                // 1. Copy video sang cache file vật lý
+                val file = File(cacheDir, "temp_video_${System.currentTimeMillis()}.mp4")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+
+                // 2. Upload video bằng Cloudinary
+                MediaManager.get().upload(file.absolutePath)
+                    .option("resource_type", "video")
+                    .callback(object : UploadCallback {
+                        override fun onStart(requestId: String?) {}
+                        override fun onProgress(requestId: String?, bytes: Long, totalBytes: Long) {
+                            val progress = if (totalBytes > 0) (bytes * 100 / totalBytes).toInt() else 0
+                            runOnUiThread {
+                                progressVideoUpload.progress = progress
+                                tvVideoProgress.text = String.format("%d%%", progress)
+                            }
+                        }
+                        override fun onSuccess(requestId: String?, resultData: MutableMap<Any?, Any?>?) {
+                            val videoUrl = resultData?.get("secure_url")?.toString() ?: ""
+                            runOnUiThread {
+                                progressVideoUpload.visibility = View.GONE
+                                tvVideoProgress.visibility = View.GONE
+                                saveBookToFirebase(id, ten, tacGia, gia, soLuong, moTa, theLoai, tags, videoUrl)
+                            }
+                        }
+                        override fun onError(requestId: String?, error: ErrorInfo?) {
+                            runOnUiThread {
+                                progressVideoUpload.visibility = View.GONE
+                                tvVideoProgress.visibility = View.GONE
+                                Toast.makeText(this@AddBookActivity, "❌ Lỗi tải video: ${error?.description}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                        override fun onReschedule(requestId: String?, error: ErrorInfo?) {}
+                    }).dispatch()
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    progressVideoUpload.visibility = View.GONE
+                    tvVideoProgress.visibility = View.GONE
+                    Toast.makeText(this@AddBookActivity, "❌ Lỗi tải video: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
-            .addOnFailureListener { e ->
-                progressVideoUpload.visibility = View.GONE
-                tvVideoProgress.visibility = View.GONE
-                Toast.makeText(this, "❌ Lỗi tải video: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
+        }
     }
 
     // 🌟 HÀM GHI DỮ LIỆU SÁCH LÊN FIREBASE REALTIME DATABASE

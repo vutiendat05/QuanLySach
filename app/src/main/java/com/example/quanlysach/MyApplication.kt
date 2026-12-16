@@ -1,6 +1,7 @@
 package com.example.quanlysach
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
 import com.cloudinary.android.MediaManager
 import dagger.hilt.android.HiltAndroidApp
 
@@ -8,6 +9,9 @@ import dagger.hilt.android.HiltAndroidApp
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+
+        // Ép ứng dụng luôn hiển thị ở Chế độ Sáng (Light Mode), tránh lỗi chữ đen trên nền đen khi điện thoại bật Chế độ Tối (Dark Mode)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
         // Thay thế các giá trị bên dưới bằng thông tin từ Cloudinary Dashboard của bạn
         val config = mapOf(

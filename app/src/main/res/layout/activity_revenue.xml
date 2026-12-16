@@ -129,19 +129,7 @@
                                 android:textSize="16sp" />
                         </FrameLayout>
 
-                        <!-- Growth Badge -->
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:background="@drawable/bg_filter_selected"
-                            android:backgroundTint="#DCFCE7"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="4dp"
-                            android:text="▲ 14.2%"
-                            android:textColor="#166534"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+
 
                         <TextView
                             android:id="@+id/tvRevenueLabel"
@@ -198,19 +186,7 @@
                                 android:textSize="16sp" />
                         </FrameLayout>
 
-                        <!-- Growth Badge -->
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:background="@drawable/bg_filter_selected"
-                            android:backgroundTint="#DCFCE7"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="4dp"
-                            android:text="▲ 8.5%"
-                            android:textColor="#166534"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+
 
                         <TextView
                             android:id="@+id/tvBookLabel"

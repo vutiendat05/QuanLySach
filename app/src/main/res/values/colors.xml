@@ -13,6 +13,13 @@
     <color name="blue_primary">#1D4ED8</color>
     <color name="pink_primary">#D97A91</color>
 
+    <!-- BookNode Luxury Navy & Gold Palette -->
+    <color name="booknode_navy_dark">#0B192E</color>
+    <color name="booknode_navy_primary">#0D213E</color>
+    <color name="booknode_navy_light">#16325B</color>
+    <color name="booknode_gold">#D4AF37</color>
+    <color name="booknode_gold_light">#F3E5AB</color>
+
     <!-- Royal Blue Palette -->
     <color name="menu_bg_blue">#1E40AF</color>
     <color name="btn_primary_blue">#2563EB</color>
