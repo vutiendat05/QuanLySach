@@ -6,9 +6,10 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="6dp"
-    app:cardCornerRadius="8dp"
+    app:cardCornerRadius="12dp"
     app:cardElevation="2dp"
-    app:strokeWidth="0dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="#D4AF37"
     app:cardBackgroundColor="@color/white">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -19,7 +20,7 @@
             android:id="@+id/layoutLeft"
             android:layout_width="100dp"
             android:layout_height="match_parent"
-            android:background="#EE4D2D"
+            android:background="#0D213E"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="8dp"
@@ -29,16 +30,15 @@
                 android:id="@+id/ivLeftIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/ic_money"
-                app:tint="@color/white" />
+                android:src="@drawable/ic_voucher_booknode" />
 
             <TextView
                 android:id="@+id/tvLeftLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="GIẢM GIÁ"
-                android:textColor="#FFFFFF"
+                android:text="BookNode"
+                android:textColor="#D4AF37"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -66,7 +66,7 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="Giảm 12% Giảm tối đa 999k"
-                android:textColor="#212121"
+                android:textColor="#0F172A"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -79,7 +79,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Đơn tối thiểu 250k"
-                android:textColor="#757575"
+                android:textColor="#64748B"
                 android:textSize="12sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvVoucherTitle" />
@@ -88,12 +88,13 @@
                 android:id="@+id/tvApplyTo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#FFF5F1"
+                android:background="#FEF3C7"
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="HSD: 31/12/2026"
-                android:textColor="#EE4D2D"
+                android:textColor="#92400E"
                 android:textSize="10sp"
+                android:textStyle="bold"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />
 
@@ -101,7 +102,7 @@
                 android:id="@+id/rbSelectVoucher"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:buttonTint="#EE4D2D"
+                android:buttonTint="#0D213E"
                 android:clickable="false"
                 android:focusable="false"
                 app:layout_constraintBottom_toBottomOf="parent"

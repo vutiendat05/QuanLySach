@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Voucher Ticket Background -->
+    <path
+        android:fillColor="#0D213E"
+        android:pathData="M6,10 C6,7.79 7.79,6 10,6 L38,6 C40.21,6 42,7.79 42,10 L42,20 C40.34,20 39,21.34 39,23 C39,24.66 40.34,26 42,26 L42,38 C42,40.21 40.21,42 38,42 L10,42 C7.79,42 6,40.21 6,38 L6,26 C7.66,26 9,24.66 9,23 C9,21.34 7.66,20 6,20 Z" />
+
+    <!-- Gold Border -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="1.5"
+        android:pathData="M10,8 L38,8 C39.1,8 40,8.9 40,10 L40,38 C40,39.1 39.1,40 38,40 L10,40 C8.9,40 8,39.1 8,38 L8,10 C8,8.9 8.9,8 10,8 Z" />
+
+    <!-- Open Book Icon inside Ticket -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M24,16 C20.5,14 16,14.5 13,16 L13,32 C16,30.5 20.5,30 24,32 C27.5,30 32,30.5 35,32 L35,16 C32,14.5 27.5,14 24,16 Z M24,29.5 C21,28 17.5,28.2 15,29.3 L15,18 C17.5,16.8 21,16.7 24,18 L24,29.5 Z M33,29.3 C30.5,28.2 27,28 24,29.5 L24,18 C27,16.7 30.5,16.8 33,18 L33,29.3 Z" />
+</vector>

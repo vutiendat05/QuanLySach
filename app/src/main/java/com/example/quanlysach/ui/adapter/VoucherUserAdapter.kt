@@ -294,56 +294,16 @@ class VoucherUserAdapter(
         // LEFT UI
         // =====================================================
 
-        var leftColor = "#EE4D2D"
+        var leftColor = "#0D213E"
 
-        if (
-            item.loaiVoucher.equals(
-                "FREESHIP",
-                true
-            )
-        ) {
-
-            leftColor = "#00BFA5"
-
-            holder.tvLeftLabel.text =
-                "FREESHIP"
-
-            holder.ivLeftIcon.setImageResource(
-                R.drawable.ic_shipping_truck
-            )
-
+        if (item.loaiVoucher.equals("FREESHIP", true)) {
+            leftColor = "#059669"
+            holder.tvLeftLabel.text = "FREESHIP"
+            holder.ivLeftIcon.setImageResource(R.drawable.ic_shipping_truck)
         } else {
-
-            holder.ivLeftIcon.setImageResource(
-                R.drawable.ic_money
-            )
-
-            when (item.applyTo.uppercase()) {
-
-                "BOOK" -> {
-
-                    leftColor = "#10B981"
-
-                    holder.tvLeftLabel.text =
-                        "MÃ SÁCH"
-                }
-
-                "CATEGORY" -> {
-
-                    leftColor = "#F97316"
-
-                    holder.tvLeftLabel.text =
-                        "THỂ LOẠI"
-                }
-
-                else -> {
-
-                    leftColor = "#EE4D2D"
-
-                    holder.tvLeftLabel.text =
-                        "TẤT CẢ"
-                }
-            }
+            leftColor = "#0D213E"
+            holder.tvLeftLabel.text = "BookNode"
+            holder.ivLeftIcon.setImageResource(R.drawable.ic_voucher_booknode)
         }
 
         holder.layoutLeft.setBackgroundColor(

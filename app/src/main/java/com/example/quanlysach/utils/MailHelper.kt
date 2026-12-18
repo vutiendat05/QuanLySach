@@ -10,32 +10,33 @@ import javax.mail.internet.MimeMessage
 object MailHelper {
 
     private const val USER = "datdeptrai34hd@gmail.com"
-    private const val PASS = "kpyfctutolrbaclm"
+    private const val PASS = "jtzgdphxaewlpsnc"
 
     private const val ADMIN_EMAIL = "datdeptrai34hd@gmail.com"
 
     fun sendOTP(toEmail: String, otpCode: String) {
+        val cleanPass = PASS.replace(" ", "").trim()
+
         val props = Properties().apply {
             put("mail.smtp.host", "smtp.gmail.com")
-            put("mail.smtp.socketFactory.port", "465")
-            put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory")
+            put("mail.smtp.port", "587")
             put("mail.smtp.auth", "true")
-            put("mail.smtp.port", "465")
-            put("mail.smtp.ssl.enable", "true")
-            put("mail.smtp.ssl.trust", "*")
+            put("mail.smtp.starttls.enable", "true")
+            put("mail.smtp.ssl.protocols", "TLSv1.2 TLSv1.3")
+            put("mail.smtp.ssl.trust", "smtp.gmail.com")
             put("mail.smtp.connectiontimeout", "10000")
             put("mail.smtp.timeout", "10000")
         }
 
         val session = Session.getInstance(props, object : Authenticator() {
             override fun getPasswordAuthentication(): PasswordAuthentication {
-                return PasswordAuthentication(USER, PASS)
+                return PasswordAuthentication(USER.trim(), cleanPass)
             }
         })
 
         try {
             val message = MimeMessage(session).apply {
-                setFrom(InternetAddress(USER, "Nhà sách BookNode"))
+                setFrom(InternetAddress(USER.trim(), "Nhà sách BookNode"))
                 setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail))
                 subject = "Mã xác minh OTP khôi phục mật khẩu - BookNode"
                 setContent("""
@@ -71,23 +72,24 @@ object MailHelper {
         reporterUsername: String
     ) = withContext(Dispatchers.IO) {
         try {
+            val cleanPass = PASS.replace(" ", "").trim()
+
             val props = Properties().apply {
                 put("mail.smtp.host", "smtp.gmail.com")
-                put("mail.smtp.socketFactory.port", "465")
-                put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory")
+                put("mail.smtp.port", "587")
                 put("mail.smtp.auth", "true")
-                put("mail.smtp.port", "465")
-                put("mail.smtp.ssl.enable", "true")
-                put("mail.smtp.ssl.trust", "*")
+                put("mail.smtp.starttls.enable", "true")
+                put("mail.smtp.ssl.protocols", "TLSv1.2 TLSv1.3")
+                put("mail.smtp.ssl.trust", "smtp.gmail.com")
             }
 
             val session = Session.getInstance(props, object : Authenticator() {
                 override fun getPasswordAuthentication() =
-                    PasswordAuthentication(USER, PASS)
+                    PasswordAuthentication(USER.trim(), cleanPass)
             })
 
             val message = MimeMessage(session).apply {
-                setFrom(InternetAddress(USER, "Nhà sách BookNode"))
+                setFrom(InternetAddress(USER.trim(), "Nhà sách BookNode"))
                 setRecipients(Message.RecipientType.TO, InternetAddress.parse(ADMIN_EMAIL))
                 subject = "[BookNode App] $type từ người dùng"
                 setText("""
