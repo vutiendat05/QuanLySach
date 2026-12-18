@@ -13,9 +13,13 @@ import com.bumptech.glide.Glide
 import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
+import androidx.appcompat.app.AlertDialog
 import com.example.quanlysach.R
 import com.example.quanlysach.data.model.Book
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,6 +35,7 @@ class AddBookActivity : AppCompatActivity() {
     private lateinit var imgBookPreview: ImageView
     private var uploadedImageUrl: String = ""
     private var uploadedVideoUrl: String = ""
+    private val dbUrl = "https://booknode-app-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
     private val IMBB_API_KEY = "ed361b16e0c52c67d1122f4d031bbe85"
 
@@ -136,16 +141,71 @@ class AddBookActivity : AppCompatActivity() {
 
             val gia = giaStr.toIntOrNull() ?: 0
             val soLuong = soLuongStr.toIntOrNull() ?: 0
-            val id = "BOOK_" + System.currentTimeMillis()
 
-            // Rẽ nhánh xử lý dựa vào việc có chọn video từ máy hay không
-            if (videoUri != null) {
-                // Có video -> Chạy tiến trình tải video lên trước, rồi tự động lưu sách sau
-                uploadVideoAndSaveBook(id, ten, tacGia, gia, soLuong, moTa, theLoai, tags)
-            } else {
-                // Không có video -> Lưu trực tiếp thông tin sách lên Realtime Database với videoUrl rỗng
-                saveBookToFirebase(id, ten, tacGia, gia, soLuong, moTa, theLoai, tags, "")
+            // 🔍 BƯỚC KIỂM TRA SÁCH TRÙNG TRONG KHO (PHƯƠNG ÁN 2)
+            checkDuplicateBookAndSave(ten, tacGia, gia, soLuong, moTa, theLoai, tags)
+        }
+    }
+
+    private fun checkDuplicateBookAndSave(
+        ten: String, tacGia: String, gia: Int, soLuong: Int,
+        moTa: String, theLoai: String, tags: List<String>
+    ) {
+        val dbRef = FirebaseDatabase.getInstance(dbUrl).getReference("Books")
+
+        dbRef.get().addOnSuccessListener { snapshot ->
+            var existingBook: Book? = null
+
+            for (bookSnap in snapshot.children) {
+                val book = bookSnap.getValue(Book::class.java)
+                if (book != null && book.tenSach.trim().equals(ten, ignoreCase = true)) {
+                    if (tacGia.isEmpty() || book.tacGia.trim().equals(tacGia, ignoreCase = true)) {
+                        existingBook = book
+                        break
+                    }
+                }
             }
+
+            if (existingBook != null) {
+                // HỆ THỐNG PHÁT HIỆN SÁCH TRÙNG - HIỂN THỊ CẢNH BÁO (PHƯƠNG ÁN 2)
+                val currentQty = existingBook.soLuong
+                val newTotalQty = currentQty + soLuong
+
+                AlertDialog.Builder(this)
+                    .setTitle("⚠️ Sách đã có trong kho!")
+                    .setMessage("Sách '${existingBook.tenSach}'${if (existingBook.tacGia.isNotEmpty()) " của tác giả '${existingBook.tacGia}'" else ""} đã tồn tại trong kho.\n\n• Số lượng hiện tại: $currentQty cuốn\n• Số lượng vừa nhập: $soLuong cuốn\n\nBạn muốn cập nhật cộng dồn hay tạo một sản phẩm sách mới?")
+                    .setPositiveButton("Cập nhật ($newTotalQty cuốn)") { _, _ ->
+                        dbRef.child(existingBook.id).child("soLuong").setValue(newTotalQty)
+                            .addOnSuccessListener {
+                                Toast.makeText(this, "🎉 Đã cộng dồn thành công! Tổng số lượng hiện tại: $newTotalQty cuốn", Toast.LENGTH_LONG).show()
+                                finish()
+                            }
+                            .addOnFailureListener { e ->
+                                Toast.makeText(this, "❌ Lỗi: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
+                    }
+                    .setNegativeButton("Tạo sách mới") { _, _ ->
+                        proceedCreateBook(ten, tacGia, gia, soLuong, moTa, theLoai, tags)
+                    }
+                    .setNeutralButton("Hủy", null)
+                    .show()
+            } else {
+                proceedCreateBook(ten, tacGia, gia, soLuong, moTa, theLoai, tags)
+            }
+        }.addOnFailureListener {
+            proceedCreateBook(ten, tacGia, gia, soLuong, moTa, theLoai, tags)
+        }
+    }
+
+    private fun proceedCreateBook(
+        ten: String, tacGia: String, gia: Int, soLuong: Int,
+        moTa: String, theLoai: String, tags: List<String>
+    ) {
+        val id = "BOOK_" + System.currentTimeMillis()
+        if (videoUri != null) {
+            uploadVideoAndSaveBook(id, ten, tacGia, gia, soLuong, moTa, theLoai, tags)
+        } else {
+            saveBookToFirebase(id, ten, tacGia, gia, soLuong, moTa, theLoai, tags, "")
         }
     }
 
