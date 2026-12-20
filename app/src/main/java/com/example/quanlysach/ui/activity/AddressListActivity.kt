@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.quanlysach.R
 import com.example.quanlysach.data.model.Address
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.firebase.database.*
 
 class AddressListActivity : AppCompatActivity() {
@@ -81,6 +82,8 @@ class AddressListActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbarAddress)
+        toolbar.setNavigationOnClickListener { finish() }
         ivBack.setOnClickListener { finish() }
 
         btnAddAddress.setOnClickListener {
