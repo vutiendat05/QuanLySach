@@ -15,6 +15,7 @@ import com.example.quanlysach.ui.adapter.CartAdapter
 import com.example.quanlysach.ui.adapter.VoucherUserAdapter
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.database.*
+import java.text.DecimalFormat
 
 class CartActivity : AppCompatActivity() {
 
@@ -506,29 +507,49 @@ class CartActivity : AppCompatActivity() {
         rv.adapter =
             adapterVoucher
 
+        val edtInputCode = view.findViewById<EditText>(R.id.edtInputCode)
+        val btnApplyCode = view.findViewById<Button>(R.id.btnApplyCode)
+
+        btnApplyCode.setOnClickListener {
+            val inputCode = edtInputCode.text.toString().trim()
+            if (inputCode.isEmpty()) {
+                Toast.makeText(this, "Vui lòng nhập mã voucher!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val matchedVoucher = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
+            if (matchedVoucher != null) {
+                if (currentSubtotal < matchedVoucher.minOrderValue) {
+                    Toast.makeText(this, "Đơn hàng tối thiểu ${DecimalFormat("#,###").format(matchedVoucher.minOrderValue)}đ để áp dụng mã này!", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                tempSelected = matchedVoucher
+                Toast.makeText(this, "🎉 Đã chọn mã '${matchedVoucher.code}'! Bấm ĐỒNG Ý để áp dụng.", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Mã voucher '$inputCode' không tồn tại hoặc không khả dụng!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         // =====================================================
         // CONFIRM
         // =====================================================
 
         btnConfirm.setOnClickListener {
+            if (tempSelected == null) {
+                val inputCode = edtInputCode.text.toString().trim()
+                if (inputCode.isNotEmpty()) {
+                    tempSelected = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
+                }
+            }
 
             tempSelected?.let {
-
-                if (
-                    it.loaiVoucher.equals(
-                        "FREESHIP",
-                        true
-                    )
-                ) {
-
+                if (it.loaiVoucher.equals("FREESHIP", true)) {
                     selectedFreeship = it
-
                 } else {
-
                     selectedVoucher = it
                 }
-
                 calculateTotal()
+                Toast.makeText(this, "Áp dụng mã '${it.code}' thành công!", Toast.LENGTH_SHORT).show()
             }
 
             dialog.dismiss()

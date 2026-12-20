@@ -32,6 +32,7 @@ import com.google.firebase.database.*
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -793,25 +794,45 @@ class CheckoutActivity : AppCompatActivity() {
 
         rv.adapter = adapterVoucher
 
+        val edtInputCode = view.findViewById<EditText>(R.id.edtInputCode)
+        val btnApplyCode = view.findViewById<Button>(R.id.btnApplyCode)
+
+        btnApplyCode.setOnClickListener {
+            val inputCode = edtInputCode.text.toString().trim()
+            if (inputCode.isEmpty()) {
+                toast("Vui lòng nhập mã voucher!")
+                return@setOnClickListener
+            }
+
+            val matchedVoucher = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
+            if (matchedVoucher != null) {
+                if (subTotal.toDouble() < matchedVoucher.minOrderValue) {
+                    toast("Đơn hàng chưa đủ tối thiểu ${DecimalFormat("#,###đ").format(matchedVoucher.minOrderValue)}!")
+                    return@setOnClickListener
+                }
+                tempSelected = matchedVoucher
+                toast("🎉 Đã chọn mã '${matchedVoucher.code}'! Bấm ĐỒNG Ý để áp dụng.")
+            } else {
+                toast("Mã '$inputCode' không tồn tại hoặc không đủ điều kiện!")
+            }
+        }
+
         btnConfirm.setOnClickListener {
+            if (tempSelected == null) {
+                val inputCode = edtInputCode.text.toString().trim()
+                if (inputCode.isNotEmpty()) {
+                    tempSelected = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
+                }
+            }
 
             tempSelected?.let {
-
-                if (
-                    it.loaiVoucher.equals(
-                        "FREESHIP",
-                        true
-                    )
-                ) {
-
+                if (it.loaiVoucher.equals("FREESHIP", true)) {
                     selectedFreeship = it
-
                 } else {
-
                     selectedVoucher = it
                 }
-
                 calculateTotals()
+                toast("Áp dụng mã '${it.code}' thành công!")
             }
 
             dialog.dismiss()
