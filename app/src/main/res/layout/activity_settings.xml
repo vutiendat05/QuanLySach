@@ -122,7 +122,7 @@
                 android:text="ĐĂNG XUẤT"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"
-                app:backgroundTint="#E91E63"
+                app:backgroundTint="#2563EB"
                 app:cornerRadius="16dp"
                 app:elevation="2dp" />
 

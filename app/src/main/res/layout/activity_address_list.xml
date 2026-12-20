@@ -100,7 +100,7 @@
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:backgroundTint="#85E91E63"
+                android:backgroundTint="#2563EB"
                 app:cornerRadius="8dp"
                 app:elevation="2dp" />
         </LinearLayout>

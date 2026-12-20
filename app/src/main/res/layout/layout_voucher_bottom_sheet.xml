@@ -147,7 +147,7 @@
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:backgroundTint="#EE4D2D"
+            app:backgroundTint="#2563EB"
             app:cornerRadius="10dp" />
 
     </LinearLayout>

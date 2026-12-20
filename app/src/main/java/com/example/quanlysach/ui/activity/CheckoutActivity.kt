@@ -797,46 +797,41 @@ class CheckoutActivity : AppCompatActivity() {
         val edtInputCode = view.findViewById<EditText>(R.id.edtInputCode)
         val btnApplyCode = view.findViewById<Button>(R.id.btnApplyCode)
 
-        btnApplyCode.setOnClickListener {
+        val applyVoucherAction = {
             val inputCode = edtInputCode.text.toString().trim()
-            if (inputCode.isEmpty()) {
-                toast("Vui lòng nhập mã voucher!")
-                return@setOnClickListener
-            }
 
-            val matchedVoucher = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
-            if (matchedVoucher != null) {
-                if (subTotal.toDouble() < matchedVoucher.minOrderValue) {
-                    toast("Đơn hàng chưa đủ tối thiểu ${DecimalFormat("#,###đ").format(matchedVoucher.minOrderValue)}!")
-                    return@setOnClickListener
-                }
-                tempSelected = matchedVoucher
-                toast("🎉 Đã chọn mã '${matchedVoucher.code}'! Bấm ĐỒNG Ý để áp dụng.")
-            } else {
-                toast("Mã '$inputCode' không tồn tại hoặc không đủ điều kiện!")
-            }
-        }
-
-        btnConfirm.setOnClickListener {
-            if (tempSelected == null) {
-                val inputCode = edtInputCode.text.toString().trim()
-                if (inputCode.isNotEmpty()) {
-                    tempSelected = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
+            // Nếu chưa chọn voucher từ danh sách nhưng có gõ mã
+            if (tempSelected == null && inputCode.isNotEmpty()) {
+                val matchedVoucher = voucherList.find { it.code.equals(inputCode, ignoreCase = true) }
+                if (matchedVoucher != null) {
+                    tempSelected = matchedVoucher
                 }
             }
 
-            tempSelected?.let {
-                if (it.loaiVoucher.equals("FREESHIP", true)) {
-                    selectedFreeship = it
+            val voucherToApply = tempSelected
+
+            if (voucherToApply != null) {
+                if (subTotal.toDouble() < voucherToApply.minOrderValue) {
+                    toast("Đơn hàng chưa đủ tối thiểu ${DecimalFormat("#,###").format(voucherToApply.minOrderValue)}đ!")
                 } else {
-                    selectedVoucher = it
+                    if (voucherToApply.loaiVoucher.equals("FREESHIP", true)) {
+                        selectedFreeship = voucherToApply
+                    } else {
+                        selectedVoucher = voucherToApply
+                    }
+                    calculateTotals()
+                    toast("🎉 Áp dụng mã '${voucherToApply.code}' thành công!")
+                    dialog.dismiss()
                 }
-                calculateTotals()
-                toast("Áp dụng mã '${it.code}' thành công!")
+            } else if (inputCode.isNotEmpty()) {
+                toast("Mã voucher '$inputCode' không tồn tại hoặc không đủ điều kiện!")
+            } else {
+                toast("Vui lòng chọn 1 mã từ danh sách hoặc nhập mã voucher!")
             }
-
-            dialog.dismiss()
         }
+
+        btnApplyCode.setOnClickListener { applyVoucherAction() }
+        btnConfirm.setOnClickListener { applyVoucherAction() }
 
         val now =
             System.currentTimeMillis()

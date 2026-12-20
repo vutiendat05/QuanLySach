@@ -404,7 +404,7 @@
                 android:text="Đặt hàng"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:backgroundTint="#85E91E63"
+                android:backgroundTint="#2563EB"
                 app:cornerRadius="12dp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

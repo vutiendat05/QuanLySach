@@ -190,7 +190,7 @@
                 android:layout_height="55dp"
                 android:layout_marginTop="28dp"
                 android:layout_marginBottom="8dp"
-                android:backgroundTint="#85E91E63"
+                android:backgroundTint="#2563EB"
                 android:text="Đăng ký ngay"
                 android:textAllCaps="false"
                 android:textColor="@android:color/white"
@@ -224,7 +224,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Đăng nhập"
-            android:textColor="#E91E63"
+            android:textColor="#2563EB"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

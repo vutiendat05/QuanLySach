@@ -114,7 +114,7 @@
         android:layout_width="match_parent"
         android:layout_height="54dp"
         android:layout_margin="16dp"
-        android:backgroundTint="#85E91E63"
+        android:backgroundTint="#2563EB"
         android:text="Gửi đánh giá"
         android:textAllCaps="false"
         app:cornerRadius="12dp" />

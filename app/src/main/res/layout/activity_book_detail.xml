@@ -414,7 +414,7 @@
             android:textStyle="bold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:backgroundTint="#85E91E63"
+            android:backgroundTint="#2563EB"
             app:cornerRadius="8dp" />
     </LinearLayout>
 

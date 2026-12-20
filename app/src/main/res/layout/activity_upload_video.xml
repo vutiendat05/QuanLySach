@@ -82,7 +82,7 @@
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
             android:text="UPLOAD VIDEO"
-            app:backgroundTint="#EE4D2D"
+            app:backgroundTint="#2563EB"
             app:cornerRadius="8dp" />
     </LinearLayout>
 </LinearLayout>

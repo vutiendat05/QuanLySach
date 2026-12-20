@@ -136,7 +136,7 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="30dp"
-            android:backgroundTint="#E91E63"
+            android:backgroundTint="#2563EB"
             android:text="Tiếp tục mua sắm"
             app:cornerRadius="25dp" />
 
